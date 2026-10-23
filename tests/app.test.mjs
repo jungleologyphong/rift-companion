@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import vm from 'node:vm';
 import path from 'node:path';
-const root = path.resolve(import.meta.dirname, '../dist');
+const root = path.resolve(import.meta.dirname, '../public');
 
 // DOM adapter for logic/integration checks. This does not replace visual browser QA.
 async function setup(hash = '#/') {
@@ -26,7 +26,7 @@ async function setup(hash = '#/') {
     fetch:async url=>{try{return {ok:true,json:async()=>JSON.parse(await fs.readFile(path.join(root,url),'utf8'))};}catch{return {ok:false};}}
   };
   const context=vm.createContext(sandbox);
-  const source=await fs.readFile(path.join(root,'app.js'),'utf8');
+  const source=(await fs.readFile(path.join(root,'app.js'),'utf8')).replace("import { createPlayerFeatures } from './players.js';","const createPlayerFeatures=()=>({cancel(){},render(){}});");
   const api=await vm.runInContext(`(async()=>{${source}\nreturn {route,stats,champions,championDetail,showItem,filtered,roles,getFavorites:()=>[...favorites],getBuild:()=>[...itemBuild]};})()`,context);
   const click = data => events.get('click')({target:{closest:selector=>selector===data.selector?data.element:null}});
   return {api,nodes,node,sandbox,events,storage,click};

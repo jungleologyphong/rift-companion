@@ -1,0 +1,2 @@
+# Only for local development. Copy to .dev.vars and fill privately.
+RIOT_API_KEY=

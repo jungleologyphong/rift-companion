@@ -3,3 +3,16 @@ node_modules/
 .openai/*.tar.gz
 .openai/*.tgz
 *.log
+
+dist/
+.vinext/
+.wrangler/
+.sites-runtime/
+.env*
+.dev.vars*
+*.tsbuildinfo
+outputs/
+
+!.dev.vars.example
+
+.next/
