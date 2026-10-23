@@ -1,2 +1,2 @@
 # Only for local development. Copy to .dev.vars and fill privately.
-RIOT_API_KEY=RGAPI-8cc50fb9-a92a-4faa-8077-eddb713328bd
+RIOT_API_KEY=

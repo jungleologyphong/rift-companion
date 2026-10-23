@@ -51,7 +51,7 @@ npm run build
 
 Site hiện tại giữ project ID trong `.openai/hosting.json` và quyền xem riêng tư. Thiết lập biến **bí mật runtime** `RIOT_API_KEY` trong cấu hình Site, rồi triển khai/khởi động lại phiên bản với runtime đã cập nhật. Không lưu giá trị vào source hoặc file công khai. D1 được Sites provision và áp dụng migration khi xuất bản.
 
-Key phát triển Riot có thể hết hạn; dùng key phù hợp từ Riot Developer Portal cho vận hành thực tế. Chưa có key production được cấu hình trong project này. Các lần gọi Riot trực tiếp chưa được xác minh bằng key thật; đã kiểm thử backend với upstream giả lập, SQL và local D1.
+Key phát triển Riot có thể hết hạn; dùng key phù hợp từ Riot Developer Portal cho vận hành thực tế. Key cần giữ trong secret runtime hoặc file local được gitignore. Backend đã được kiểm thử với upstream giả lập, SQL và local D1; tình trạng key thật tùy giá trị cấu hình và thời hạn Riot.
 
 ## Phạm vi bảng xếp hạng
 
