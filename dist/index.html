@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101114">
+  <meta name="description" content="Rift — khám phá tướng, build, kỹ năng và meta Liên Minh Huyền Thoại.">
+  <title>RIFT — League Companion</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d6f568'/%3E%3Cpath d='M19 12h27L32 30h12L18 54l9-20H16z' fill='%23101114'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css"><script type="module" src="app.js"></script>
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#/">ϟ <span>RIFT<span class="brand-dot">.</span></span></a>
+    <div class="game-selector"><span class="game-logo">L</span><div>League of Legends<small>CHỌN TRÒ CHƠI</small></div><span class="muted">⌄</span></div>
+    <div class="nav-label">KHÁM PHÁ</div>
+    <nav aria-label="Điều hướng chính">
+      <a href="#/" data-nav="home"><span>⌂</span>Tổng quan</a>
+      <a href="#/champions" data-nav="champions"><span>♧</span>Tướng <small id="champion-count"></small></a>
+      <a href="#/tierlist" data-nav="tierlist"><span>▥</span>Tier list <i class="live-dot"></i></a>
+      <a href="#/items" data-nav="items"><span>◇</span>Trang bị</a>
+      <a href="#/runes" data-nav="runes"><span>◈</span>Ngọc bổ trợ</a>
+    </nav>
+    <div class="nav-label">CHẾ ĐỘ CHƠI</div>
+    <nav aria-label="Chế độ chơi">
+      <a href="#/tierlist/aram" data-nav="aram"><span>❄</span>ARAM</a>
+      <a href="#/tierlist/arena" data-nav="arena"><span>⚔</span>Arena <small class="new">HOT</small></a>
+    </nav>
+    <div class="nav-label">THƯ VIỆN CỦA BẠN</div>
+    <nav><a href="#/favorites" data-nav="favorites"><span>☆</span>Tướng yêu thích</a><a href="#/profile" data-nav="profile"><span>◎</span>Hồ sơ mẫu</a></nav>
+    <div class="side-bottom"><div class="side-promo"><span>CHƠI CÓ CHIẾN THUẬT</span><h3>Mỗi trận đấu.<br>Một bước tiến.</h3><a href="#/champions">Khám phá tướng ↗</a></div><div class="side-footer"><span class="live-dot"></span> Data Dragon 16.21.1 <span>VI</span></div></div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar"><button class="menu-button icon-button" id="menu-button" aria-label="Mở menu">☰</button><div class="breadcrumb">TRÒ CHƠI <span>/</span> <strong>League of Legends</strong></div><button id="open-search" class="top-search"><span>⌕</span> Tìm tướng, trang bị… <kbd>⌘ K</kbd></button><a href="#/favorites" class="icon-button" aria-label="Tướng yêu thích">☆</a><a class="avatar" href="#/profile" aria-label="Hồ sơ mẫu">R</a></header>
+    <main id="app"><div class="loading">Đang tải dữ liệu Summoner's Rift…</div></main>
+    <footer class="footer"><a class="footer-logo" href="#/">ϟ RIFT.</a><p>Được tạo cho những người yêu Summoner’s Rift.</p><span>Project độc lập · Không liên kết với Riot Games hoặc Blitz.</span><a href="#/about">Nguồn dữ liệu & thông tin</a></footer>
+  </div>
+  <dialog id="search-dialog"><form method="dialog" class="dialog-head"><strong>Tìm kiếm trong Rift</strong><button class="icon-button" aria-label="Đóng">✕</button></form><input id="global-search" placeholder="Nhập tên tướng hoặc trang bị…" aria-label="Tìm kiếm"><div id="search-results"></div></dialog>
+  <dialog id="item-dialog"></dialog><div id="toast" role="status"></div>
+</body></html>
