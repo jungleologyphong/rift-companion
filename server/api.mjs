@@ -1,3 +1,8 @@
+import { championBoard } from './champion-board.mjs';
+import { latestMeta } from './meta.mjs';
+import { tierStats } from './tiers.mjs';
+import { ladder } from './ladder.mjs';
+import { timelineEvents } from './timeline.mjs';
 import { PLATFORMS, RiotClient, ApiError, platform, riotId, puuid, takeBudget } from './riot.mjs';
 import { DAY, FORMULA_VERSION, aggregateMatches, championScore, compareLeaderboard } from './ranking.mjs';
 const enc = encodeURIComponent;
@@ -9,10 +14,10 @@ export function normalizeMatch(raw, p) {
   // Older Match-V5 versions use milliseconds for duration; modern games use seconds.
   const duration = Number(info.gameDuration) > 100000 ? Math.round(info.gameDuration / 1000) : Number(info.gameDuration) || 0;
   return {
-    id: raw.metadata.matchId, platform: p, queue: info.queueId, mode: info.gameMode, version: info.gameVersion, startedAt: info.gameStartTimestamp || info.gameCreation, duration,
+    id: raw.metadata.matchId, mapId: info.mapId, platform: p, queue: info.queueId, mode: info.gameMode, version: info.gameVersion, startedAt: info.gameStartTimestamp || info.gameCreation, duration,
     teams: (info.teams || []).map(t => ({ id: t.teamId, win: t.win, bans: t.bans || [], objectives: t.objectives || {} })),
     participants: info.participants.map(x => ({
-      puuid: x.puuid, gameName: x.riotIdGameName || '', tagLine: x.riotIdTagline || '',
+      participantId: x.participantId, puuid: x.puuid, gameName: x.riotIdGameName || '', tagLine: x.riotIdTagline || '',
       championId: x.championId, championName: x.championName, teamId: x.teamId, win: Boolean(x.win), kills: x.kills || 0, deaths: x.deaths || 0, assists: x.assists || 0,
       role: x.teamPosition || x.individualPosition || '', cs: (x.totalMinionsKilled || 0) + (x.neutralMinionsKilled || 0),
       damage: x.totalDamageDealtToChampions || 0, damageTaken: x.totalDamageTaken || 0, gold: x.goldEarned || 0, vision: x.visionScore || 0,
@@ -41,8 +46,11 @@ async function profile(client, db, p, id, now) {
   await db.batch(statements);
   return { playerKey: key, platform: p, puuid: uid, gameName: name, tagLine: tag, ...summary, rank, masteries: mastery.map(m => ({ championId: m.championId, points: m.championPoints, level: m.championLevel, lastPlayed: m.lastPlayTime })), updatedAt: now, source: 'riot' };
 }
-async function match(client, db, p, id, now) {
+function validateMatchId(p, id) {
   if (!new RegExp(`^${p.toUpperCase()}_[0-9]{1,20}$`).test(id || '')) throw new ApiError(400, 'INVALID_MATCH_ID', 'Mã trận đấu không khớp máy chủ.');
+}
+async function match(client, db, p, id, now) {
+  validateMatchId(p, id);
   const stored = await db.prepare('SELECT payload_json FROM matches WHERE match_id=?').bind(id).first();
   if (stored) return JSON.parse(stored.payload_json);
   const raw = await client.get(PLATFORMS[p].routing, `/lol/match/v5/matches/${enc(id)}`, 86400);
@@ -80,12 +88,15 @@ export async function handleApi(request, env, { fetcher = fetch, now = () => Dat
     if (request.method !== 'GET') throw new ApiError(405, 'METHOD_NOT_ALLOWED', 'Phương thức không được hỗ trợ.');
     if (path === 'status') return json({ configured: Boolean(env.RIOT_API_KEY), storage: Boolean(env.DB), platforms: PLATFORMS, formula: FORMULA_VERSION });
     if (!env.DB) throw new ApiError(503, 'DATABASE_NOT_CONFIGURED', 'Cơ sở dữ liệu chưa sẵn sàng.');
-    if (!['player', 'history', 'match', 'rankings'].includes(path)) throw new ApiError(404, 'NOT_FOUND', 'Không tìm thấy API.');
+    if (!['player', 'history', 'match', 'timeline', 'ladder', 'tiers', 'meta', 'champion-board', 'rankings'].includes(path)) throw new ApiError(404, 'NOT_FOUND', 'Không tìm thấy API.');
     const user = request.headers.get('oai-authenticated-user-id') || request.headers.get('cf-connecting-ip') || 'local';
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(user));
     const userKey = Array.from(new Uint8Array(digest)).map(n => n.toString(16).padStart(2, '0')).join('');
     await takeBudget(env.DB, `client:${userKey}`, 40, 60, now());
     const client = new RiotClient(env, fetcher, now), q = url.searchParams;
+    if (path === 'champion-board') return json(await championBoard(env.DB,fetcher,q.get('champion')||'',q.get('region')||'all',now()));
+    if (path === 'meta') return json(await latestMeta(env.DB,fetcher,now()));
+    if (path === 'tiers') return json({patches:await tierStats(env.DB)});
     if (path === 'rankings') {
       const champion = number(q.get('champion'), 1, 100000, 0); if (!champion) throw new ApiError(400, 'CHAMPION_REQUIRED', 'Hãy chọn một tướng.');
       const p = q.get('region') === 'all' ? 'all' : platform(q.get('region')); const metric = q.get('metric') || 'performance';
@@ -93,7 +104,14 @@ export async function handleApi(request, env, { fetcher = fetch, now = () => Dat
       return json(await rankings(env.DB, champion, p, metric, number(q.get('page'), 0, 10000, 0), now()));
     }
     const p = platform(q.get('region'));
+    if (path === 'ladder') return json(await ladder(client,p,q.get('queue')||'RANKED_SOLO_5x5',number(q.get('page'),0,100,0)));
     if (path === 'player') return json(await profile(client, env.DB, p, riotId(q.get('riotId')), now()));
+    if (path === 'timeline') {
+      const id = q.get('id');
+      validateMatchId(p, id);
+      const events = await client.get(PLATFORMS[p].routing, `/lol/match/v5/matches/${enc(id)}/timeline`, 86400, timelineEvents);
+      return json({ events });
+    }
     if (path === 'match') return json({ match: await match(client, env.DB, p, q.get('id'), now()), source: 'riot' });
     if (path === 'history') {
       const queue = number(q.get('queue'), 0, 3000, 0); if (queue && ![420, 440, 450, 400, 430, 1700].includes(queue)) throw new ApiError(400, 'INVALID_QUEUE', 'Hàng chờ không được hỗ trợ.');

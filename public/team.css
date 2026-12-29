@@ -1,0 +1,285 @@
+.t1-page{--gold:#f7d797;--red:#ff4859;max-width:1390px;margin:auto}
+.t1-page h1,.t1-page h2,.t1-page h3,.t1-page h4{margin:0;line-height:1.14}
+.t1-page h1{font-size:clamp(21px,3vw,34px);letter-spacing:-1px}
+.t1-page h2{font-size:22px;letter-spacing:-.6px}
+.t1-page button{background:#ffffff08;border:1px solid #ffffff21;border-radius:8px;padding:9px 14px;font-size:12px;font-weight:600}
+.t1-page button:hover{border-color:#ffffff75}
+.t1-heading{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.t1-heading>span,.t1-heading>a,.t1-banner small,.t1-plaque small{letter-spacing:1.6px;font-size:11px;font-weight:700}
+.t1-heading>span,.t1-heading>a{color:#b2b2bf}
+.t1-heart[aria-pressed=true]{color:#ff6a79;background:#f5223712;border-color:#fa465948}
+.t1-banner{isolation:isolate;position:relative;display:flex;gap:2%;align-items:center;padding:0 4%;height:clamp(235px,24vw,380px);overflow:hidden;border-radius:16px;background:#31040c}
+.t1-banner:before,.t1-banner:after{content:'';position:absolute;inset:0;z-index:-1}
+.t1-banner:before{left:28%;background:url(assets/t1/t1-kespa-2025-champions.jpg) center 41%/cover}
+.t1-banner:after{background:linear-gradient(115deg,#eb0029 0%,#780015 24%,#390410fa 36%,#c5143211 58%),linear-gradient(0deg,#110509af,transparent 45%)}
+.t1-banner .t1-mark{width:24%;max-width:245px;filter:drop-shadow(0 5px 7px #40000066)}
+.t1-banner h2{font:800 clamp(58px,6vw,94px)/1 'Barlow Condensed',sans-serif;font-style:italic;margin:7px 0}
+.t1-stars{font-size:15px;color:var(--gold);white-space:nowrap}
+.t1-banner>span{position:absolute;right:18px;bottom:13px;font-size:11px;color:#fff}
+.t1-links{display:flex;gap:24px;padding:19px 0;border-bottom:1px solid var(--border);font-weight:600;color:#d2cfd3}
+.t1-links a:hover{color:var(--red)}
+.t1-page>section{margin-top:34px;scroll-margin-top:85px}
+.t1-roster,.t1-staff{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.t1-card{background:var(--surface);border-radius:12px;overflow:hidden;border:1px solid var(--border)}
+.t1-card>div{aspect-ratio:1;overflow:hidden}
+.t1-card img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.t1-card section{padding:16px}
+.t1-card small{color:#ff7c85;font-weight:600}
+.t1-card h3{font-size:23px;letter-spacing:-.6px;margin:6px 0}
+.t1-card span{font-size:12px;color:#b5b6c2}
+.t1-staff{grid-template-columns:repeat(3,minmax(0,1fr))}
+.t1-staff .t1-card{display:flex;align-items:center}
+.t1-staff .t1-card>div{width:40%;flex:none}
+
+/* Trophy gallery & per-cup exhibition lighting presets */
+.t1-gallery{
+  --cup-accent:#f7d797;
+  --cup-beam:rgba(255,222,150,.22);
+  --cup-beam-side:rgba(136,198,255,.16);
+  --cup-floor:rgba(247,215,151,.36);
+  --cup-rim:#d4b175;
+  --cup-bg:rgba(255,214,132,.14);
+  --cup-soft:rgba(247,215,151,.09);
+  border-radius:16px;overflow:hidden;display:grid;
+  grid-template-columns:210px 1fr;
+  border:1px solid #393533;
+  background:#111114;
+  box-shadow:0 26px 65px rgba(0,0,0,.45);
+}
+.t1-gallery[data-kind="lck"]{
+  --cup-accent:#cde0ff;--cup-beam:rgba(202,224,255,.22);--cup-beam-side:rgba(120,180,255,.18);
+  --cup-floor:rgba(176,208,255,.35);--cup-rim:#9cbbe6;--cup-bg:rgba(176,208,255,.13);--cup-soft:rgba(176,208,255,.08);
+}
+.t1-gallery[data-kind="msi"]{
+  --cup-accent:#84bcff;--cup-beam:rgba(104,168,255,.24);--cup-beam-side:rgba(255,225,168,.15);
+  --cup-floor:rgba(76,144,255,.4);--cup-rim:#5a98e6;--cup-bg:rgba(82,148,255,.16);--cup-soft:rgba(82,148,255,.09);
+}
+.t1-gallery[data-kind="ewc"]{
+  --cup-accent:#ffd275;--cup-beam:rgba(255,198,96,.25);--cup-beam-side:rgba(255,148,66,.16);
+  --cup-floor:rgba(255,180,72,.42);--cup-rim:#d8a34c;--cup-bg:rgba(255,188,80,.15);--cup-soft:rgba(255,188,80,.09);
+}
+.t1-gallery[data-kind="kespa"]{
+  --cup-accent:#ff9aa4;--cup-beam:rgba(255,126,142,.21);--cup-beam-side:rgba(155,204,255,.15);
+  --cup-floor:rgba(255,98,118,.34);--cup-rim:#cf6d7a;--cup-bg:rgba(255,108,128,.15);--cup-soft:rgba(255,108,128,.08);
+}
+.t1-gallery[data-kind="iem"]{
+  --cup-accent:#90dcff;--cup-beam:rgba(104,206,255,.24);--cup-beam-side:rgba(195,238,255,.16);
+  --cup-floor:rgba(76,188,255,.38);--cup-rim:#5baed8;--cup-bg:rgba(92,202,255,.15);--cup-soft:rgba(92,202,255,.08);
+}
+.t1-gallery[data-kind="allstar"]{
+  --cup-accent:#ffc185;--cup-beam:rgba(255,180,108,.24);--cup-beam-side:rgba(255,118,92,.16);
+  --cup-floor:rgba(255,152,78,.4);--cup-rim:#d5905a;--cup-bg:rgba(255,164,92,.15);--cup-soft:rgba(255,164,92,.09);
+}
+
+.t1-cabinet{display:grid;align-content:center;padding:16px;gap:8px;border-right:1px solid #26252a;background:linear-gradient(180deg,#151519,#101014)}
+.t1-cabinet button{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:15px 12px;background:transparent;border-color:transparent;font-size:14px;transition:background .2s,border-color .2s,color .2s}
+.t1-cabinet b{font-size:12px;font-variant-numeric:tabular-nums}
+.t1-gallery button[aria-pressed=true]{background:var(--cup-soft);border-color:color-mix(in srgb,var(--cup-accent) 45%,transparent);color:var(--cup-accent);box-shadow:0 0 18px color-mix(in srgb,var(--cup-accent) 16%,transparent)}
+
+/* Stage with ceiling light bar & volumetric spotlight beams */
+.t1-stage{
+  position:relative;text-align:center;min-width:0;overflow:hidden;isolation:isolate;
+  background:
+    radial-gradient(ellipse 68% 52% at 50% 10%,var(--cup-bg),transparent 62%),
+    linear-gradient(90deg,#06070bcc,transparent 24%,transparent 76%,#06070bcc),
+    radial-gradient(ellipse at 50% 34%,#322f38 0%,#1a1920 38%,#0c0d11 76%);
+  transition:background .35s ease;
+}
+.t1-lights{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.t1-rail{
+  position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:min(66%,520px);height:5px;border-radius:0 0 8px 8px;
+  background:linear-gradient(90deg,transparent 0%,color-mix(in srgb,var(--cup-accent) 30%,transparent) 14%,#fff9ec 50%,color-mix(in srgb,var(--cup-accent) 30%,transparent) 86%,transparent 100%);
+  box-shadow:0 0 16px 3px var(--cup-floor),0 2px 34px 10px var(--cup-beam);
+  transition:box-shadow .35s ease;
+}
+.t1-beam{
+  position:absolute;top:-12px;left:50%;height:78%;
+  transform-origin:50% 0%;mix-blend-mode:screen;filter:blur(8px);
+  transition:background .35s ease,opacity .35s ease;
+}
+.t1-beam-main{
+  width:min(62%,490px);transform:translateX(-50%);
+  clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--cup-accent) 34%,white) 0%,var(--cup-beam) 28%,transparent 94%);
+  opacity:.82;
+}
+.t1-beam-left{
+  width:min(38%,310px);transform:translateX(-92%) rotate(14deg);
+  clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);
+  background:linear-gradient(180deg,var(--cup-beam-side) 0%,color-mix(in srgb,var(--cup-beam-side) 55%,transparent) 42%,transparent 92%);
+  opacity:.85;
+}
+.t1-beam-right{
+  width:min(38%,310px);transform:translateX(-8%) rotate(-14deg);
+  clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);
+  background:linear-gradient(180deg,var(--cup-beam-side) 0%,color-mix(in srgb,var(--cup-beam-side) 55%,transparent) 42%,transparent 92%);
+  opacity:.85;
+}
+
+.t1-model{
+  position:relative;height:clamp(395px,42vw,575px);isolation:isolate;overflow:hidden;
+  touch-action:none;cursor:grab;display:grid;place-items:center;z-index:1;
+  background:radial-gradient(ellipse 46% 9% at 50% 90%,var(--cup-floor),transparent 72%);
+  transition:background .35s ease;
+}
+.t1-model:active{cursor:grabbing}
+.t1-model:before{
+  content:'';position:absolute;bottom:4.8%;left:50%;transform:translateX(-50%);
+  width:min(78%,460px);height:8%;border-radius:50%;
+  background:radial-gradient(ellipse,#050608 14%,#212128 50%,#101016 68%,var(--cup-rim) 69.5%,#36323a 71.5%);
+  border-bottom:1px solid var(--cup-rim);
+  box-shadow:0 0 28px color-mix(in srgb,var(--cup-accent) 28%,transparent),0 8px 0 #111217,0 10px 0 color-mix(in srgb,var(--cup-rim) 65%,#222),0 22px 24px #000b;
+  z-index:-1;
+  transition:box-shadow .35s ease,border-color .35s ease;
+}
+.t1-model:after{
+  content:'';position:absolute;bottom:8%;left:50%;transform:translateX(-50%);
+  width:min(58%,320px);height:36px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(ellipse,color-mix(in srgb,var(--cup-accent) 32%,transparent),transparent 70%);
+  filter:blur(8px);z-index:-1;
+}
+.t1-model canvas{position:absolute;inset:0;display:block;width:100%;height:100%;min-width:0;transition:opacity .18s}
+.t1-model[data-state=loading] canvas{opacity:.12}
+.t1-model[data-state=loading]:after{
+  content:'';width:25px;height:25px;bottom:auto;left:auto;transform:none;filter:none;
+  border:2px solid #ffffff26;border-top-color:var(--cup-accent);border-radius:50%;
+  background:none;animation:cupSpin .75s linear infinite;z-index:2;
+}
+@keyframes cupSpin{to{transform:rotate(1turn)}}
+@keyframes beamBreathe{0%,100%{opacity:.82}50%{opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+  .t1-beam-main{animation:beamBreathe 5.5s ease-in-out infinite}
+  .t1-honor-swap{animation:honorEnter .28s ease-out}
+  .t1-honor-flash{animation:honorFlash .9s ease-out}
+}
+@keyframes honorEnter{from{opacity:.35;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes honorFlash{0%{box-shadow:inset 0 0 0 1px var(--cup-accent),inset 0 0 38px var(--cup-bg)}100%{box-shadow:inset 0 0 0 1px transparent,inset 0 0 0 transparent}}
+
+.t1-spin{position:absolute;top:15px;right:15px;display:grid;grid-template-columns:repeat(2,36px);gap:5px;z-index:2}
+.t1-spin button{padding:0;width:36px;height:36px;font-size:19px;background:#101116b8;backdrop-filter:blur(6px)}
+.cup-error{z-index:3}
+
+/* Plaque under the cup */
+.t1-plaque{position:relative;z-index:1;padding:12px 20px 24px}
+.t1-plaque small{color:var(--cup-accent)}
+.t1-plaque h3{font-size:25px;margin:7px 0 8px}
+.t1-plaque-meta{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px;color:#c9cbd6;margin-bottom:14px}
+.t1-plaque-meta i{font-style:normal;color:#6f7282}
+.t1-years{display:flex;justify-content:center;flex-wrap:wrap;gap:6px}
+.t1-years button{padding:7px 11px}
+.t1-plaque-roster{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px 14px;margin-top:15px;padding-top:14px;border-top:1px solid #ffffff12}
+.t1-mini-lineup{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}
+.t1-mini-lineup span{font-size:11px;font-weight:600;padding:4px 9px;border-radius:999px;background:#ffffff08;border:1px solid #ffffff14;color:#d8dae2}
+.t1-mini-lineup span.is-mvp{color:var(--cup-accent);border-color:color-mix(in srgb,var(--cup-accent) 45%,transparent);background:var(--cup-soft)}
+.t1-detail-btn{font-size:11px!important;padding:5px 11px!important;border-radius:999px!important;color:var(--cup-accent);background:var(--cup-soft)!important;border-color:color-mix(in srgb,var(--cup-accent) 36%,transparent)!important}
+.t1-detail-btn:hover{filter:brightness(1.15)}
+
+/* Docked Honor Roll Band: who won & contributed each year */
+.t1-honor{
+  grid-column:1 / -1;
+  border-top:1px solid color-mix(in srgb,var(--cup-accent) 24%,#2d2b30);
+  background:
+    radial-gradient(ellipse 60% 180px at 50% 0%,var(--cup-soft),transparent 85%),
+    linear-gradient(180deg,#15151a,#101115);
+  padding:24px 26px 28px;
+}
+.t1-honor-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:22px;padding-bottom:18px;border-bottom:1px solid #ffffff10}
+.t1-honor-head small{font-size:10px;letter-spacing:1.5px;font-weight:700;color:var(--cup-accent);text-transform:uppercase}
+.t1-honor-head h3{font-size:21px;margin:6px 0 8px;letter-spacing:-.4px}
+.t1-honor-head p{font-size:13px;color:#b7bac7;line-height:1.6;max-width:660px}
+.t1-honor-meta{display:flex;gap:10px;flex-wrap:wrap}
+.t1-honor-meta span{
+  display:flex;flex-direction:column;gap:3px;min-width:128px;
+  padding:9px 12px;border-radius:9px;
+  background:#ffffff06;border:1px solid #ffffff12;font-size:12px;font-weight:600;color:#f1f2f6
+}
+.t1-honor-meta b{font-size:9px;letter-spacing:1.1px;text-transform:uppercase;color:#9396a6;font-weight:600}
+
+.t1-honor-group+.t1-honor-group{margin-top:22px}
+.t1-honor-label{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;color:#eceef4;margin-bottom:12px}
+.t1-honor-label span{font-size:11px;font-weight:500;color:#9497a8}
+.t1-honor-grid{display:grid;gap:12px}
+.t1-honor-grid.is-main{grid-template-columns:repeat(5,minmax(0,1fr))}
+.t1-honor-grid.is-sub{grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}
+.t1-honor-grid.is-coach{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
+
+.t1-honor-card{
+  display:flex;flex-direction:column;gap:11px;
+  padding:14px;border-radius:12px;
+  background:#191a20;border:1px solid #2b2c35;
+  transition:border-color .2s,transform .2s;
+}
+.t1-honor-card:hover{border-color:color-mix(in srgb,var(--cup-accent) 42%,#3a3b46);transform:translateY(-2px)}
+.t1-honor-card.is-mvp{
+  border-color:color-mix(in srgb,var(--cup-accent) 52%,transparent);
+  background:linear-gradient(160deg,var(--cup-soft),#191a20 58%);
+  box-shadow:0 8px 24px color-mix(in srgb,var(--cup-accent) 10%,transparent);
+}
+.t1-honor-card.t1-honor-sub{background:#15161c;border-style:dashed;border-color:#343642}
+.t1-honor-card.t1-honor-coach{background:#16171d;border-color:#2a2d36}
+
+.t1-honor-top{display:flex;align-items:center;gap:11px;min-width:0}
+.t1-honor-avatar{
+  width:56px;height:56px;flex:none;border-radius:11px;overflow:hidden;
+  border:1px solid color-mix(in srgb,var(--cup-accent) 32%,#3a3d49);
+  background:#1b1c24;
+  box-shadow:0 4px 12px rgba(0,0,0,.35);
+}
+.t1-honor-avatar img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block}
+.t1-season-tag{
+  display:inline-block;margin-top:4px;padding:2px 6px;border-radius:999px;
+  font-size:9px;font-weight:600;letter-spacing:.3px;line-height:1.2;
+  color:var(--cup-accent);background:var(--cup-soft);
+  border:1px solid color-mix(in srgb,var(--cup-accent) 26%,transparent);
+}
+.t1-season-tag.is-fallback{
+  color:#c0c4d4;background:#ffffff08;border-color:#ffffff18;
+}
+.t1-honor-crest{
+  display:grid;place-content:center;text-align:center;
+  background:radial-gradient(circle at 30% 25%,var(--cup-bg),#1d1f28 75%);
+}
+.t1-honor-crest span{font:800 18px/1 'Barlow Condensed',sans-serif;letter-spacing:.6px;color:var(--cup-accent)}
+.t1-honor-crest small{font-size:8px;letter-spacing:1.1px;color:#a9acbd;font-weight:700;margin-top:3px}
+
+.t1-honor-id{min-width:0;flex:1}
+.t1-honor-role{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:3px}
+.t1-honor-role small{font-size:10px;color:#ff8690;font-weight:600}
+.t1-honor-coach .t1-honor-role small{color:#a8b8ff}
+.t1-honor-sub .t1-honor-role small{color:#9fd8be}
+.t1-mvp-pill{
+  font-size:9px;font-weight:800;letter-spacing:.5px;
+  padding:2px 6px;border-radius:999px;
+  color:#15120a;background:var(--cup-accent);white-space:nowrap;
+}
+.t1-honor-id h4{font-size:17px;letter-spacing:-.3px;color:#f5f6fa;line-height:1.2}
+.t1-honor-real{display:block;font-size:11px;line-height:1.3;color:#9ea1b2;margin-top:2px}
+.t1-honor-note{font-size:12px;line-height:1.58;color:#c8cbd7;margin:0}
+
+@media(max-width:1180px){
+  .t1-honor-grid.is-main{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:1050px){
+  .t1-roster,.t1-staff{gap:8px}.t1-card section{padding:12px}.t1-staff .t1-card{display:block}.t1-staff .t1-card>div{width:100%}.t1-card h3{font-size:19px}
+  .t1-gallery{display:block}
+  .t1-cabinet{display:flex;overflow:auto;padding:10px;gap:4px;border-right:0;border-bottom:1px solid #26252a}
+  .t1-cabinet button{white-space:nowrap;padding:10px;font-size:12px}
+}
+@media(max-width:750px){
+  .t1-roster{grid-template-columns:repeat(2,minmax(0,1fr))}.t1-staff{grid-template-columns:1fr}.t1-staff .t1-card{display:flex}.t1-staff .t1-card>div{width:105px}
+  .t1-banner:before{left:0;background-position:center 36%}.t1-banner:after{background:linear-gradient(0deg,#710016 0%,#5b0016d6 23%,transparent 66%)}
+  .t1-banner{align-items:end;padding:0 12px 20px}.t1-banner small{font-size:9px}.t1-banner h2{display:none}.t1-banner>span{font-size:9px;bottom:7px}
+  .t1-links{font-size:11px;gap:0;justify-content:space-between}.t1-heading h2{font-size:18px}.t1-heading>span{font-size:9px;letter-spacing:1px}
+  .t1-heart{font-size:10px!important;padding:8px!important}.t1-page>section{margin-top:24px}.t1-card span{font-size:11px}
+  .t1-stage{padding-top:40px}
+  .t1-model{height:clamp(315px,96vw,390px)}
+  .t1-model:before{width:76%;bottom:6%}
+  .t1-spin{grid-template-columns:repeat(4,30px);top:8px;right:10px}
+  .t1-spin button{width:30px;height:30px;font-size:16px}
+  .t1-beam-main{width:88%}
+  .t1-honor{padding:18px 14px 22px}
+  .t1-honor-head h3{font-size:18px}
+  .t1-honor-meta span{flex:1;min-width:110px}
+  .t1-honor-grid.is-main{grid-template-columns:1fr}
+}

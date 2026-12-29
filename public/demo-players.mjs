@@ -5,7 +5,7 @@ export function demoPlayer(name='Frost Scholar',championId=34){
   name=String(name).split('#')[0];if(!DEMO_NAMES.includes(name))name='Frost Scholar';
   const n=hash(name),i=DEMO_NAMES.indexOf(name);
   return {playerKey:`demo:${name}`,platform:'demo',puuid:`demo-player-${i}`,gameName:name,tagLine:'RIFT',level:160+i*23,icon:1,
-    rank:[{queueType:'RANKED_SOLO_5x5',tier:['MASTER','DIAMOND','GRANDMASTER','CHALLENGER'][i%4],rank:i%4?'I':'',leaguePoints:100+i*71,wins:140+i*9,losses:100+i*5}],
+    rank:[{queueType:'RANKED_SOLO_5x5',tier:['MASTER','DIAMOND','GRANDMASTER','CHALLENGER'][i%4],rank:i%4?'I':'',leaguePoints:100+i*71,wins:140+i*9,losses:100+i*5},{queueType:'RANKED_FLEX_SR',tier:'EMERALD',rank:'II',leaguePoints:56,wins:32,losses:24}],
     masteries:[{championId:Number(championId),points:400000+n%2500000,level:18+i*3,lastPlayed:Date.now()-i*3600000},...([103,99,157,222].filter(id=>id!==Number(championId)).map((id,j)=>({championId:id,points:40000+(n%(100000*(j+1))),level:8+j,lastPlayed:Date.now()-j*DAY})))],source:'demo',updatedAt:Date.now()};
 }
 export function demoBoard(championId,metric='performance',now=Date.now()){

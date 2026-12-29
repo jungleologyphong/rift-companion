@@ -54,3 +54,104 @@ test('cache avoids repeat upstream calls and 429 propagates retry cooldown',asyn
   await assert.rejects(()=>rate.get('kr','/other'),e=>e.status===429&&e.retryAfter===42);
   await assert.rejects(()=>takeBudget(db,'test',1,60,now).then(()=>takeBudget(db,'test',1,60,now)),e=>e.status===429);
 });
+
+test('timeline validates region, compacts Riot frames and caches objectives and kills',async()=>{
+  const {db}=database(),env={DB:db,RIOT_API_KEY:'test'};
+  let calls=0;
+  const fetcher=async url=>{
+    calls++;
+    assert.equal(url,'https://sea.api.riotgames.com/lol/match/v5/matches/VN2_12/timeline');
+    return Response.json({info:{frames:[{events:[
+      {type:'ELITE_MONSTER_KILL',monsterType:'BARON_NASHOR',timestamp:1500000,killerTeamId:100},
+      {type:'CHAMPION_KILL',timestamp:100500,killerId:3,victimId:6,position:{x:300,y:700},assistingParticipantIds:[1]},
+      {type:'ITEM_PURCHASED',timestamp:1000},
+      {type:'ELITE_MONSTER_KILL',monsterType:'DRAGON',timestamp:390000}
+    ]}]}});
+  };
+  const get=id=>handleApi(request('timeline?region=vn2&id='+id),env,{fetcher});
+  assert.equal((await get('KR_12')).status,400);
+  for(let i=0;i<2;i++){
+    const {events}=await (await get('VN2_12')).json();
+    assert.deepEqual(events.map(e=>e.kind),['kill','dragon','baron']);
+    assert.deepEqual(events[0],{kind:'kill',time:100,killer:3,victim:6,x:300,y:700,assists:[1]});
+    assert.equal(events[2].team,100);
+  }
+  assert.equal(calls,1);
+});
+
+test('server ladder sorts by LP, pages before fetching names and validates queues',async()=>{
+  const {db}=database(),env={DB:db,RIOT_API_KEY:'test'};
+  const calls=[];
+  const fetcher=async url=>{
+    calls.push(url);
+    if(url.includes('challengerleagues'))return Response.json({entries:Array.from({length:11},(_,i)=>({puuid:uid+i,leaguePoints:i,wins:4,losses:1}))});
+    return Response.json({gameName:'Test',tagLine:'VN2'});
+  };
+  const get=query=>handleApi(request('ladder?region=vn2&'+query),env,{fetcher});
+  assert.equal((await get('queue=other')).status,400);
+  const data=await (await get('page=1&queue=RANKED_FLEX_SR')).json();
+  assert.equal(data.total,11);
+  assert.deepEqual(data.rows,[{position:11,gameName:'Test',tagLine:'VN2',leaguePoints:0,wins:4,losses:1}]);
+  assert.deepEqual(calls,['https://vn2.api.riotgames.com/lol/league/v4/challengerleagues/by-queue/RANKED_FLEX_SR','https://asia.api.riotgames.com/riot/account/v1/accounts/by-puuid/'+uid+'0']);
+});
+
+test('tiers group minor versions by lane, ignore remakes, short games and non-solo games',async()=>{
+  const {db,sql}=database();
+  function insert(id,version,changes={}){
+    const m={version,queue:420,duration:1400,participants:[{championId:34,role:'MIDDLE',win:true},{championId:34,role:'UTILITY',win:false}],...changes};
+    sql.prepare('INSERT INTO matches (match_id,platform,payload_json,updated_at) VALUES (?,?,?,?)').run('VN2_'+id,'vn2',JSON.stringify(m),now);
+  }
+  insert(1,'16.9.2');insert(2,'16.10.1');insert(3,'16.10.2');
+  insert(4,'16.10.1',{queue:440});insert(5,'16.10.1',{duration:200});
+  insert(6,'16.10.1',{participants:[{championId:34,role:'MIDDLE',win:true,remake:true}]});
+  const res=await handleApi(request('tiers'),{DB:db});
+  assert.equal(res.status,200);
+  const {patches}=await res.json();
+  assert.deepEqual(patches.map(p=>p.patch),['16.10','16.9']);
+  assert.deepEqual(patches[0].rows.sort((a,b)=>a.role.localeCompare(b.role)),[
+    {champion:34,role:'mid',games:2,wins:2},{champion:34,role:'support',games:2,wins:0}
+  ]);
+});
+
+test('meta keeps last complete patch while upstream is unavailable, retries after five minutes',async()=>{
+  const {db,sql}=database();
+  const previous={patch:'16.24',lists:{all:{rows:[]}}};
+  sql.prepare('INSERT INTO api_cache VALUES (?,?,?)').run('meta:latest:v1',JSON.stringify(previous),now-1);
+  let calls=0;
+  const fetcher=async()=>{calls++;return new Response('',{status:503});};
+  for(const time of [now,now+5000,now+301000]){
+    const res=await handleApi(request('meta'),{DB:db},{fetcher,now:()=>time});
+    assert.deepEqual(await res.json(),previous);
+  }
+  assert.equal(calls,2);
+});
+
+test('LoLalytics board preserves rank, decodes lanes, validates region and caches results',async()=>{
+  const {db}=database();
+  const objs=['ahri_all_ranked_list_emerald_plus_16.24_vn__all',1,'Test#VN2','vn',62.5,80,'master','i',{middle:'9',top:'a'},70,10,['1','2','3','4','5','6','7','8'],['b']];
+  let calls=0;
+  const fetcher=async url=>{
+    calls++;
+    assert.equal(url,'https://lolalytics.com/lol/ahri/leaderboard/?region=vn');
+    return new Response('<script type="qwik/json">'+JSON.stringify({objs})+'</script>');
+  };
+  const get=q=>handleApi(request('champion-board?'+q),{DB:db},{fetcher,now:()=>now});
+  for(const q of ['champion=../invalid','champion=ahri&region=unknown'])assert.equal((await get(q)).status,400);
+  for(let i=0;i<2;i++){
+    const response=await get('champion=ahri&region=vn2');
+    const data=await response.json();
+    assert.deepEqual(data.rows,[{position:1,riotId:'Test#VN2',platform:'vn2',rate:62.5,games:80,tier:'MASTER',division:'I',lanes:{top:10,middle:70}}]);
+  }
+  assert.equal(calls,1);
+});
+
+test('upstream fetches use Cloudflare-compatible redirect manual and reject 3xx responses',async()=>{
+  const {db}=database();
+  let riotOpts,boardOpts;
+  const riot=new RiotClient({DB:db,RIOT_API_KEY:'secret'},async(_,opts)=>{riotOpts=opts;return new Response('',{status:302,headers:{Location:'https://evil.test'}});},()=>now);
+  await assert.rejects(()=>riot.get('kr','/test'),e=>e.status===502&&e.code==='RIOT_UNAVAILABLE');
+  assert.equal(riotOpts.redirect,'manual');
+  const board=await handleApi(request('champion-board?champion=ahri&region=vn2'),{DB:db},{fetcher:async(_,opts)=>{boardOpts=opts;return new Response('',{status:302,headers:{Location:'https://evil.test'}});},now:()=>now});
+  assert.equal(board.status,502);
+  assert.equal(boardOpts.redirect,'manual');
+});
