@@ -1,116 +1,180 @@
-# Rift — League Companion v2
+# RIFT — League of Legends Companion
 
-Website tiếng Việt lấy cảm hứng từ trải nghiệm tra cứu LoL của Blitz và bảng người chơi theo tướng của League of Graphs. Thiết kế riêng, không liên kết với các dịch vụ này hoặc Riot Games.
+> A modern, Vietnamese-language League of Legends companion web app featuring live Riot API player lookups, an interactive 3D T1 Hall of Fame, a 4D animated Hextech background, an esports match scoreboard, and an official YouTube Worlds anthem player.
 
-## Chức năng
+**English** | [🇻🇳 Tiếng Việt](README.vi.md) · **Live Preview (Static):** [jungleologyphong.github.io/rift-companion](https://jungleologyphong.github.io/rift-companion/)
 
-- 173 tướng: tìm kiếm, lọc, build mẫu, kỹ năng và cốt truyện Riot.
-- Tier list theo phiên bản và vị trí từ trận Đơn/Đôi đã tải, trang bị, bộ đồ tự chọn và ngọc bổ trợ.
-- Tìm người chơi thật bằng Riot ID `Tên#TAG` và máy chủ; Việt Nam là mặc định.
-- Hồ sơ: cấp, icon, huy hiệu hạng Đơn/Đôi và Linh Hoạt, thắng/thua và tướng thông thạo.
-- Lịch sử: 10 trận/trang, lọc chế độ, lọc tướng trong tập trận đã tải; xem tỉ lệ thắng/KDA mẫu.
-- Chi tiết trận: người chơi, KDA, CS/phút, trang bị, phép, ngọc, sát thương, vàng, tầm nhìn, mục tiêu và mở hồ sơ người cùng trận.
-- Bảng theo từng tướng: điểm thông thạo Riot và điểm hiệu quả Rift; chọn máy chủ, phân trang, mở hồ sơ, xem cách tính từng điểm.
-- Trang công thức công khai, bộ dữ liệu demo tách biệt và responsive desktop/mobile.
+![Rift Companion Home — 4D Animated Ryze Player Search Hero](docs/screenshots/home-ryze-hero.png)
 
-## Chạy local
+---
 
-Yêu cầu **Node.js >= 22.13**. Backend dùng Vinext/Cloudflare Workers và D1; không còn dùng HTTP server tĩnh của v1.
+## Overview
 
-```sh
-cd /Users/pc95/Desktop/ReactNative/sites/rift-companion
+**RIFT** is an independent League of Legends companion built with **Vanilla ES Modules**, **Three.js**, **Vinext**, **Cloudflare Workers**, and **Cloudflare D1 (SQLite)**. It combines static Riot Data Dragon game data (`16.21.1`, `vi_VN`) with real-time Riot Games API player profiles, match histories, interactive objective/kill timelines, and a museum-lit 3D T1 championship gallery.
+
+---
+
+## Features
+
+### 1. Home Dashboard & 4D Animated Ryze Hero
+- Prominent **Player Search** form (`Region` + `Riot ID Name#TAG`) directly inside an interactive **4D Ryze** hero frame with mouse-driven perspective tilt, dual spinning SVG arcane rune rings, Realm Warp glow, and a crackling particle canvas.
+- Quick-lookup chips for recent searches (persisted in `localStorage`).
+
+### 2. Esports Match Schedule & Official Logos
+- Clean scoreboard displaying **27 matches** (15 upcoming fixtures shown first, followed by 12 recent completed results) with **32 locally cached official team and league logos** (`Worlds`, `LCP P&R`, `LEC`, `CBLOL`).
+- Interactive league filter tabs, team crests, match scores, `BO5` / `BO3` / `BO1` tags, and high-contrast backing plates for dark-ink logos.
+
+![Esports Schedule with Official Team and League Logos](docs/screenshots/esports-schedule.png)
+
+### 3. Live Player Lookup, Match History & Interactive Timeline
+- **Player Profiles** across 17 Riot platforms (default: `VN2`): summoner level, profile icon, Ranked Solo/Duo & Flex tiers, LP, W/L, and champion masteries.
+- **Paginated Match History** (10 matches per page) with queue/champion filters, detailed scoreboards, items, summoner spells, runes, damage, gold, and vision stats.
+- **Interactive Match Timeline**: scrub Dragon, Baron, and kill events directly on the Summoner's Rift minimap with estimated teamfight grouping.
+- **Regional Challenger Ladder** and an **Indexed Champion Leaderboard** powered by the open ranking formula in [`RANKING.md`](RANKING.md) (strictly evaluating explicitly looked-up players and fetched matches — never fabricating hidden MMR).
+
+### 4. T1 3D Hall of Fame (`#/team/cups`)
+- Interactive showcase of **23 SKT T1 / T1 championships** (`Worlds`, `LCK / Champions`, `MSI`, `EWC`, `KeSPA Cup`, `IEM`, `All-Star`) powered by **10 custom Blender 3D GLB trophy models** with drag-to-rotate and zoom controls.
+- **Per-trophy exhibition lighting**: Three.js spotlights, rim lights, pedestal uplight, backlit halo glow, and CSS volumetric ceiling beams tailored to each tournament's color palette.
+- **Distinct Championship Rosters & Season-Matched Portraits**: every single championship year lists its verified starting lineup, substitutes, coaches, Finals MVP badge, match score, and contribution notes — complete with **114 locally optimized WebP portraits** covering all **50 players and coaches** (prioritizing exact season photos from 2012 through 2025).
+
+| Worlds 2025 — Lit 3D Trophy & Honor Roll | Worlds 2013 — Classic Era SKT T1 |
+| :---: | :---: |
+| ![T1 Hall of Fame Worlds 2025](docs/screenshots/t1-hall-of-fame.png) | ![SKT T1 Worlds 2013 Roster](docs/screenshots/t1-worlds-2013.png) |
+
+### 5. Champion Database, Tier List, Items & Runes
+- All **173 champions** with search, role filtering, abilities, passive, lore, recommended builds, and local portraits.
+- **Tier List** powered by cached LoLalytics Emerald+ global snapshots across all 5 roles with hourly server checks when backed by D1.
+- **Item Catalog & Custom 6-Slot Builder** (persisted in `localStorage`) and **5 Rune Trees**.
+
+### 6. 3D/4D Hextech Animated Background & Official YouTube Music Dock
+- Full-viewport **Three.js Hextech Nexus astrolabe** background with 3-axis rotating rings, drifting rune shards, undulating energy wave mesh, rising wisps, pointer/scroll parallax, and **route-reactive color moods**:
+  - Default pages: **Hextech Cyan & Gold**
+  - Team / Hall of Fame: **T1 Crimson & Championship Gold**
+  - Ranked / Players: **Challenger Sapphire & Gold**
+- Persistent mini **official YouTube IFrame Player** (`35%` default volume, autoplay with first-gesture fallback, collapsible dock, prev/next, playlist picker) streaming **5 official League of Legends channel anthems**: *Legends Never Die*, *RISE*, *GODS*, *Warriors*, and *Heavy Is The Crown*.
+- Subtle **Web Audio API Hextech UI sound effects** (hover, navigation, selection, and trophy chord) with independent toggles in the topbar settings popover (`⚙`).
+
+![3D Challenger Sapphire Mood Background](docs/screenshots/ranked-3d-mood.png)
+
+---
+
+## Getting Started (Local Development)
+
+### Requirements
+- **Node.js `>= 22.13.0`** (required for `node:sqlite` tests and Wrangler/Workers runtime)
+- A valid **Riot Games API key** (optional — static pages, champion database, schedule, and 3D Hall of Fame work without a key)
+
+### 1. Install & Build
+```bash
+git clone https://github.com/jungleologyphong/rift-companion.git
+cd rift-companion
 npm ci
 npm run build
 ```
 
-Áp dụng migration local lần đầu (không chạy lại nếu đã áp dụng):
-
-```sh
-node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_harsh_photon.sql
+### 2. Configure Local Database & Riot API Key
+Apply the initial D1 migration locally (first time only):
+```bash
+node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB \
+  --local --config dist/server/wrangler.json --persist-to .wrangler/state \
+  --file drizzle/0000_harsh_photon.sql
 ```
 
-Tạo `.dev.vars` riêng tại thư mục project, theo `.dev.vars.example`, và đặt `RIOT_API_KEY` hợp lệ. File này được gitignore. Không đưa key vào mã nguồn, hosting.json, ảnh chụp hoặc chat. Lệnh `npm start` tự đọc `.dev.vars`. Không copy file bí mật vào thư mục build hoặc gói xuất bản.
+Create a private `.dev.vars` file (already gitignored) based on `.dev.vars.example`:
+```env
+RIOT_API_KEY=RGAPI-your-key-here
+```
 
-```sh
+> **Security:** Never commit `.dev.vars`, API keys, or account credentials to source control.
+
+### 3. Run Locally
+```bash
+# Development mode (HMR)
 npm run dev -- --port 5173
-# hoặc chạy bản đã build:
-npm start -- --port 4175
+
+# Production-like local Cloudflare Workers preview
+npm start
 ```
+Open `http://127.0.0.1:8787/` (or the port printed in your terminal).
 
-Không có key vẫn dùng được toàn bộ trang dữ liệu tĩnh và các trang minh họa. Tìm người chơi thật hiển thị trạng thái chưa kết nối thay vì bịa hồ sơ.
-
-Kiểm tra:
-
-```sh
+### 4. Tests & Checks
+```bash
 npm run check
 npm test
 npm run build
 ```
 
-## Bật dữ liệu thật trên Site
+---
 
-Site hiện tại giữ project ID trong `.openai/hosting.json` và quyền xem riêng tư. Thiết lập biến **bí mật runtime** `RIOT_API_KEY` trong cấu hình Site, rồi triển khai/khởi động lại phiên bản với runtime đã cập nhật. Không lưu giá trị vào source hoặc file công khai. D1 được Sites provision và áp dụng migration khi xuất bản.
+## Usage Guide
 
-Key phát triển Riot có thể hết hạn; dùng key phù hợp từ Riot Developer Portal cho vận hành thực tế. Key cần giữ trong secret runtime hoặc file local được gitignore. Backend đã được kiểm thử với upstream giả lập, SQL và local D1; tình trạng key thật tùy giá trị cấu hình và thời hạn Riot.
+| Section | Hash Route | What You Can Do |
+| :--- | :--- | :--- |
+| **Home** | `#/` | Search players by Riot ID inside the 4D Ryze hero; browse the 27-match esports schedule and filter by league. |
+| **Champions** | `#/champions` | Filter all 173 champions by role, search by name, switch grid/table view, and inspect abilities/builds. |
+| **Tier List** | `#/tierlist` | View Emerald+ Solo/Duo snapshots by patch and role. |
+| **Player Search** | `#/players` | Look up live Riot profiles, Ranked tiers, masteries, match history, and match timelines. |
+| **Rankings** | `#/rankings` | Check regional Challenger ladders and indexed champion leaderboards (`#/formula` explains scoring). |
+| **T1 Hall of Fame** | `#/team` / `#/team/cups` | Explore the 3D trophy cabinet, drag/zoom 10 Blender GLB cups, switch seasons, and inspect all 50 champions & coaches. |
+| **Items & Runes** | `#/items` / `#/runes` | Browse items, assemble a persistent 6-slot build, and explore the 5 rune trees. |
+| **Atmosphere & Audio** | Topbar `♪` / `⚙` | Toggle 3D/4D background motion, UI sound effects, mini YouTube dock, track selection, and volume (defaults to `35%`). |
 
-## Phạm vi bảng xếp hạng
+---
 
-Bảng chỉ gồm **người chơi đã tra cứu và các trận đã tải** trên Rift. Điểm hiệu quả cần ít nhất 20 trận Đơn/Đôi với đúng tướng trong 90 ngày và một trận trong 30 ngày. Không tuyên bố top toàn cầu hoặc dữ liệu cả mùa. Chọn hồ sơ và tải thêm lịch sử để tăng tập mẫu.
+## Deployment
 
-Công thức độc lập: `Score = (0.75 S90 + 0.25 S30) × C × P × A`, trong đó S dùng Wilson thắng, KDA và lượng trận. Có giải thích chi tiết, đồng điểm và điều kiện trong [RANKING.md](RANKING.md) và trang `#/formula`. Hạng Riot chỉ hiển thị, không dùng tính MMR hay hạng thay thế.
+### Static Hosting (GitHub Pages)
+Push to `main` with **Settings → Pages → Source: GitHub Actions**. The workflow in [`.github/workflows/pages.yml`](.github/workflows/pages.yml) deploys `./public` automatically (static features, 3D trophies, 4D backgrounds, schedule, YouTube player, and `riot.txt`).
 
-[API.md](API.md) mô tả các endpoint, cache, giới hạn truy cập và xử lý lỗi.
+### Full Stack with Live Riot API (Cloudflare Workers + D1)
+1. Authenticate: `npx wrangler login`
+2. Create a production D1 database: `npx wrangler d1 create rift-companion-db`
+3. Replace the placeholder `database_id` in `vite.config.ts` with your real D1 ID.
+4. Build and run migrations:
+   ```bash
+   npm run build
+   npx wrangler d1 execute DB --remote --config dist/server/wrangler.json --file drizzle/0000_harsh_photon.sql
+   ```
+5. Store your Riot key as a Worker secret:
+   ```bash
+   npx wrangler secret put RIOT_API_KEY --config dist/server/wrangler.json
+   ```
+6. Deploy: `npx wrangler deploy --config dist/server/wrangler.json`
+7. Attach your custom domain in **Cloudflare Dashboard → Workers & Pages → Settings → Domains & Routes**.
 
-## Cấu trúc
+---
+
+## Project Structure
 
 ```text
-public/             Frontend HTML/CSS/JS và tài sản Riot
-  players.js        Tìm kiếm, hồ sơ, lịch sử, chi tiết trận, leaderboard
-  demo-players.mjs   Dữ liệu demo hư cấu tách biệt
-  ranking.mjs       Bản sao công thức cho demo (tạo khi build)
-app/                Vinext: root và API routes
-server/             Riot client, API service và công thức chuẩn
-worker/             Worker entrypoint của starter Sites
-db/schema.ts        Schema Drizzle
-drizzle/            Migration SQL, snapshot và journal
-tests/              Unit/integration: công thức, SQL/API, frontend gốc
-scripts/            Build/runtime Sites, đồng bộ công thức
-.openai/hosting.json Project ID, binding D1
+public/               Frontend HTML/CSS/ES modules & local assets
+  app.js              SPA router, home hero, champions, items, runes
+  home-fx.mjs         4D Ryze parallax/particles & esports match schedule
+  players.js          Riot ID lookup, profiles, match history & leaderboards
+  team.mjs            T1 team page & 23-trophy Hall of Fame UI
+  trophy.mjs          Three.js 3D trophy viewer with per-cup spotlight rigs
+  t1-history.mjs      Historical championship squads, MVPs & contributions
+  t1-portraits.mjs    Season-matched portrait manifest (197 entries)
+  rift-bg.mjs         Full-viewport 3D/4D Hextech animated background
+  rift-audio.mjs      Official YouTube anthem list & Web Audio UI SFX
+  atmosphere.mjs      Topbar audio controls & persistent YouTube mini dock
+  assets/             Data Dragon assets, 3D GLBs, T1 portraits & team logos
+  vendor/             Bundled Three.js r187 & GLTFLoader (MIT)
+app/                  Vinext root & API route bridge
+server/               Riot API client, D1 caching, rate limiter & endpoints
+db/ & drizzle/        Drizzle schema & D1 SQL migrations
+tests/                Node unit & integration tests (30 tests)
+scripts/              Build helpers, Blender trophy generator & tier importer
 ```
 
-Dữ liệu Riot tĩnh khóa tại Data Dragon `16.21.1`, `vi_VN`. Thống kê meta và build gốc vẫn là mẫu theo nhóm tướng. Các trang demo người chơi/trận có nhãn rõ; không tự động dùng demo khi API thật lỗi. Yêu thích, bộ đồ, khu vực và lịch sử tìm kiếm gần đây lưu trên trình duyệt. Hồ sơ/trận/điểm thật lưu D1 dùng chung Site.
+---
 
-## Nguồn tham khảo
+## Disclaimer & Credits
 
-- https://blitz.gg/lol
-- https://blitz.gg/lol/champions/overview
-- https://blitz.gg/lol/champions/Ahri/build
-- https://www.leagueofgraphs.com/vn/rankings/summoners/anivia
-- https://developer.riotgames.com/docs/lol
-- https://developer.riotgames.com/apis
-
-League of Legends và tài sản hình ảnh thuộc Riot Games.
-
-### Diễn biến trận đấu
-
-Trên Summoner’s Rift, chọn mốc rồng hoặc Baron để tua tới vị trí mục tiêu. Mặc định bản đồ hiển thị toàn trận. Rê chuột hoặc chạm vào điểm để xem tướng, Riot ID và vai trò. Khi phát hoặc tua, bản đồ hiển thị tất cả sự kiện từ đầu trận đến mốc đang xem. Các mạng cách một điểm hạ gục tối đa 15 giây và 1.800 đơn vị được đánh dấu là giao tranh ước tính.
-
-Nguồn hình ảnh gồm [huy hiệu qua CommunityDragon](https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-shared-components/global/default/images/) và [bản đồ Riot Data Dragon](https://ddragon.leagueoflegends.com/cdn/16.21.1/img/map/map11.png).
-
-### Dữ liệu Tier list
-
-Mặc định hiển thị bản lưu [LoLalytics](https://lolalytics.com/lol/tierlist/) toàn cầu, Đơn/Đôi từ Lục Bảo trở lên. Bảng tổng quan dùng vị trí chính. Mỗi đường dùng bảng riêng, chỉ gồm các tướng được nguồn xếp hạng. Khi mở trang, máy chủ kiểm tra bản mới nhất tối đa mỗi giờ và giữ bản đầy đủ gần nhất nếu nguồn lỗi.
-
-Để cập nhật bản dự phòng thủ công, chạy `node scripts/import-tiers.mjs 16.24 16.23 16.22 16.21 16.20` với danh sách phiên bản mong muốn từ mới tới cũ. Tệp `public/assets/meta-tiers.json` chỉ được thay sau khi kiểm tra đủ các bảng. Nếu cấu trúc trang nguồn thay đổi, cần cập nhật bộ đọc.
-
-### Đội tuyển tôi yêu
-
-Trang `#/team` dùng đội hình mùa 2027 và ảnh từ [T1](https://www.t1.gg/teams/leagueoflegends), đối chiếu ngày 29/12/2026. Banner là ảnh kỷ niệm KeSPA Cup 2025. Ảnh banner và logo lấy từ bộ tài nguyên T1 Fan Cinema trong workspace. Danh sách đội và thành tích lưu tĩnh trong `public/team.mjs`. Nút yêu thích dùng localStorage.
-
-Phòng truyền thống trưng bày 23 danh hiệu chọn lọc của T1 và SK Telecom T1, tổng hợp từ [Liquipedia](https://liquipedia.net/leagueoflegends/SK_Telecom_T1) và [lịch sử T1](https://en.wikipedia.org/wiki/T1_(esports)). Mô hình cúp cách điệu dựng bằng Three.js, cần WebGL 2. Thư viện và giấy phép MIT nằm trong `public/vendor`.
-
-### Mô hình cúp T1
-
-Trang `#/team/cups` tải từng GLB khi chọn mùa. Dùng Python có Blender bpy 5.3.1 để chạy `python3 scripts/trophies.py` tại thư mục gốc. Script xuất 10 mẫu ở `public/assets/t1/cups` và tệp Blender có từng collection riêng tại `outputs/t1-cups.blend`. Three.js r187 và GLTFLoader cùng phiên bản dùng giấy phép MIT.
-
-Các mẫu dựng lại từ ảnh, dùng chung hình học cho các mùa cùng đời cúp. Hoa văn, chữ khắc và vật liệu mang tính minh họa. Tham khảo [Worlds 2025](https://www.sportsbusinessjournal.com/Articles/2025/11/07/league-of-legends-worlds-ready-to-wrap-up-milestone-15th-championship/), [LCK Rise & Victory](https://www.invenglobal.com/articles/7988/riot-games-reveals-the-new-lck-championship-trophy-rise-victory), [LCK 2022](https://www.dailyesports.com/view.php?ud=20220402155023857374bcc1e038_27), [MSI 2017](https://lag.vn/tin/esports/LMHT--Chuc-mung-SKT-T1-giu-vung-ngoi-vo-dich-giai-MSI-2017.html), [All-Star](https://www.jarmanprops.com/esports-and-gaming-trophies/league-of-legends-all-star).
+- **Non-affiliation:** RIFT is an independent fan project and is **not endorsed by, affiliated with, or sponsored by Riot Games** or any esports organization. *League of Legends* and all game imagery/trademarks belong to Riot Games, Inc.
+- **Game data & art:** Riot Data Dragon (`16.21.1`) and Riot Games API.
+- **Esports team/league logos:** Official marks displayed solely for match identification.
+- **Historical player portraits:** Archival seasonal photos sourced from Leaguepedia.
+- **Music playback:** Embedded via the official YouTube IFrame Player API from the official League of Legends YouTube channel.
+- **3D engine:** Three.js r187 & GLTFLoader (MIT License, bundled in `public/vendor/`).
+- Detailed API documentation: [`API.md`](API.md) · Ranking methodology: [`RANKING.md`](RANKING.md).
