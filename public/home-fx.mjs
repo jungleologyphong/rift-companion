@@ -1,6 +1,7 @@
 // Home page enhancements:
 // 1. Animated 4D Ryze parallax + crackling Realm Warp arcane particle canvas inside #ryze-hero.
 // 2. Cloned schedule with official local team & league logos, team names, and match scores/stats.
+import { t, onLangChange } from './i18n.mjs';
 
 const TEAM_LIGHT_BG = new Set(['ig', 'fur']);
 
@@ -181,23 +182,22 @@ function renderMatchCard(m) {
 
 function mountSchedule(root) {
   if (!root) return;
-  const leagueTabs = [
-    ['all', 'Tất cả', null],
-    ...Object.entries(LEAGUES).map(([id, lg]) => [id, lg.name, lg.logo])
-  ];
-
   function draw() {
+    const leagueTabs = [
+      ['all', t('common.all'), null],
+      ...Object.entries(LEAGUES).map(([id, lg]) => [id, lg.name, lg.logo])
+    ];
     const groupsHtml = SCHEDULE_GROUPS.map(group => {
       const list = group.matches.filter(m => selectedLeague === 'all' || m.league === selectedLeague);
       if (!list.length) return '';
       return `<div class="esports-group">
-        <div class="esports-day-label">${esc(group.label)}</div>
+        <div class="esports-day-label">${esc(t('schedule.' + group.id))}</div>
         <div class="esports-cards">${list.map(renderMatchCard).join('')}</div>
       </div>`;
-    }).filter(Boolean).join('') || `<div class="empty"><p>Không có trận đấu nào cho giải này.</p></div>`;
+    }).filter(Boolean).join('') || `<div class="empty"><p>${esc(t('home.scheduleEmpty'))}</p></div>`;
 
     root.innerHTML = `
-      <div class="esports-controls" role="group" aria-label="Lọc theo giải đấu">
+      <div class="esports-controls" role="group" aria-label="${esc(t('home.scheduleFilterAria'))}">
         <div class="esports-leagues">
           ${leagueTabs.map(([id, name, logo]) => `
             <button type="button" class="esports-tab" data-es-lg="${id}" aria-pressed="${selectedLeague === id}">
@@ -238,4 +238,5 @@ if (appRoot) {
   mo.observe(appRoot, { childList: true });
 }
 window.addEventListener('hashchange', () => requestAnimationFrame(hydrateHome));
+onLangChange(() => requestAnimationFrame(hydrateHome));
 hydrateHome();

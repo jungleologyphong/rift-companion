@@ -6,29 +6,29 @@
   <meta name="description" content="Rift — khám phá tướng, build, kỹ năng và meta Liên Minh Huyền Thoại.">
   <title>RIFT — League Companion</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d6f568'/%3E%3Cpath d='M19 12h27L32 30h12L18 54l9-20H16z' fill='%23101114'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="players.css"><link rel="stylesheet" href="team.css"><link rel="stylesheet" href="atmosphere.css"><link rel="stylesheet" href="home.css"><script type="module" src="app.js"></script><script type="module" src="atmosphere.mjs"></script><script type="module" src="home-fx.mjs"></script>
+  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="players.css"><link rel="stylesheet" href="team.css"><link rel="stylesheet" href="atmosphere.css"><link rel="stylesheet" href="home.css"><script type="module" src="i18n.mjs"></script><script type="module" src="app.js"></script><script type="module" src="atmosphere.mjs"></script><script type="module" src="home-fx.mjs"></script>
 </head>
 <body>
   <aside class="sidebar" id="sidebar">
     <a class="brand" href="#/">ϟ <span>RIFT<span class="brand-dot">.</span></span></a>
     <div class="game-selector"><span class="game-logo">L</span><div>League of Legends</div></div>
-    <div class="nav-label">KHÁM PHÁ</div>
-    <nav aria-label="Điều hướng chính">
-      <a href="#/" data-nav="home"><span>⌂</span>Tổng quan</a>
-      <a href="#/champions" data-nav="champions"><span>♧</span>Tướng <small id="champion-count"></small></a>
-      <a href="#/tierlist" data-nav="tierlist"><span>▥</span>Tier list <i class="live-dot"></i></a>
-      <a href="#/players" data-nav="players"><span>◎</span>Tìm người chơi</a>
-      <a href="#/rankings" data-nav="rankings"><span>♛</span>Top người chơi</a>
-      <a href="#/team" data-nav="team"><span>♡</span>Đội tuyển tôi yêu</a>
-      <a href="#/items" data-nav="items"><span>◇</span>Trang bị</a>
-      <a href="#/runes" data-nav="runes"><span>◈</span>Ngọc bổ trợ</a>
+    <div class="nav-label" data-i18n="nav.label">KHÁM PHÁ</div>
+    <nav aria-label="Điều hướng chính" data-i18n-aria="nav.aria">
+      <a href="#/" data-nav="home"><span>⌂</span><em class="nav-text" data-i18n="nav.home">Tổng quan</em></a>
+      <a href="#/players" data-nav="players"><span>◎</span><em class="nav-text" data-i18n="nav.players">Tìm người chơi</em></a>
+      <a href="#/rankings" data-nav="rankings"><span>♛</span><em class="nav-text" data-i18n="nav.rankings">Top người chơi</em></a>
+      <a href="#/team" data-nav="team"><span>♡</span><em class="nav-text" data-i18n="nav.team">Đội tuyển tôi yêu</em></a>
+      <a href="#/champions" data-nav="champions"><span>♧</span><em class="nav-text" data-i18n="nav.champions">Tướng</em> <small id="champion-count"></small></a>
+      <a href="#/tierlist" data-nav="tierlist"><span>▥</span><em class="nav-text" data-i18n="nav.tierlist">Tier list</em> <i class="live-dot"></i></a>
+      <a href="#/items" data-nav="items"><span>◇</span><em class="nav-text" data-i18n="nav.items">Trang bị</em></a>
+      <a href="#/runes" data-nav="runes"><span>◈</span><em class="nav-text" data-i18n="nav.runes">Ngọc bổ trợ</em></a>
     </nav>
   </aside>
   <div class="workspace">
-    <header class="topbar"><button class="menu-button icon-button" id="menu-button" aria-label="Mở menu">☰</button><div class="breadcrumb">TRÒ CHƠI <span>/</span> <strong>League of Legends</strong></div><button id="open-search" class="top-search"><span>⌕</span> Tìm tướng, người chơi… </button></header>
-    <main id="app"><div class="loading">Đang tải dữ liệu Summoner's Rift…</div></main>
-    <footer class="footer"><a class="footer-logo" href="#/">ϟ RIFT.</a><a href="#/about">Nguồn dữ liệu & thông tin</a></footer>
+    <header class="topbar"><button class="menu-button icon-button" id="menu-button" aria-label="Mở menu" data-i18n-aria="topbar.menuAria">☰</button><div class="breadcrumb"><span data-i18n="topbar.gameCrumb">TRÒ CHƠI</span> <span>/</span> <strong>League of Legends</strong></div><button id="open-search" class="top-search"><span>⌕</span> <em class="nav-text" data-i18n="topbar.searchPlaceholder">Tìm tướng, người chơi…</em> </button></header>
+    <main id="app"><div class="loading" data-i18n="app.loading">Đang tải dữ liệu Summoner's Rift…</div></main>
+    <footer class="footer"><a class="footer-logo" href="#/">ϟ RIFT.</a><a href="#/about" data-i18n="footer.about">Nguồn dữ liệu & thông tin</a></footer>
   </div>
-  <dialog id="search-dialog"><form method="dialog" class="dialog-head"><strong>Tìm kiếm trong Rift</strong><button class="icon-button" aria-label="Đóng">✕</button></form><input id="global-search" placeholder="Tên tướng, trang bị hoặc Tên#TAG…" aria-label="Tìm kiếm"><div id="search-results"></div></dialog>
+  <dialog id="search-dialog"><form method="dialog" class="dialog-head"><strong data-i18n="dialog.searchTitle">Tìm kiếm trong Rift</strong><button class="icon-button" aria-label="Đóng" data-i18n-aria="dialog.close">✕</button></form><input id="global-search" placeholder="Tên tướng, trang bị hoặc Tên#TAG…" aria-label="Tìm kiếm" data-i18n-placeholder="dialog.searchInputPlaceholder" data-i18n-aria="dialog.searchAria"><div id="search-results"></div></dialog>
   <dialog id="item-dialog"></dialog>
 </body></html>

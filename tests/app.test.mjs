@@ -17,19 +17,23 @@ async function setup(hash = '#/') {
     });
     return nodes.get(selector);
   }
-  const document = {querySelector:node,querySelectorAll:()=>[],addEventListener:(name,fn)=>events.set(name,fn)};
+  const document = {documentElement:{lang:'vi'},querySelector:node,querySelectorAll:()=>[],addEventListener:(name,fn)=>events.set(name,fn)};
   const sandbox = {
     document, location:{hash}, console, setTimeout:()=>0, clearTimeout(){},
-    window:{addEventListener:(name,fn)=>events.set(`window:${name}`,fn),scrollTo(){}},
+    CustomEvent:class{constructor(type,init){this.type=type;this.detail=init?.detail;}},
+    window:{addEventListener:(name,fn)=>events.set(`window:${name}`,fn),dispatchEvent(){},scrollTo(){}},
     localStorage:{getItem:key=>storage.get(key)||null,setItem:(key,value)=>storage.set(key,value)},
     DOMParser:class {parseFromString(value){return {body:{textContent:value.replace(/<[^>]*>/g,'')}};}},
     fetch:async url=>{if(url==='/api/tiers')return {ok:true,json:async()=>({patches:[]})};try{return {ok:true,json:async()=>JSON.parse(await fs.readFile(path.join(root,url),'utf8'))};}catch{return {ok:false};}}
   };
+  const i18n=await import('../public/i18n.mjs');
+  i18n.setLang('vi');
+  sandbox.RiftI18n=i18n;
   const context=vm.createContext(sandbox);
-  const source=(await fs.readFile(path.join(root,'app.js'),'utf8')).replace("import { createPlayerFeatures } from './players.js';","const createPlayerFeatures=()=>({cancel(){},render(){}});");
+  const source=(await fs.readFile(path.join(root,'app.js'),'utf8')).replace("import { createPlayerFeatures } from './players.js';","const createPlayerFeatures=()=>({cancel(){},render(){},setData(){}});");
   const api=await vm.runInContext(`(async()=>{${source}\nreturn {route,stats,champions,championDetail,showItem,filtered,roles,getBuild:()=>[...itemBuild]};})()`,context);
   const click = data => events.get('click')({target:{closest:selector=>selector===data.selector?data.element:null}});
-  return {api,nodes,node,sandbox,events,storage,click};
+  return {api,i18n,nodes,node,sandbox,events,storage,click};
 }
 
 test('all 173 champions have valid detail JSON and local portrait assets',async()=>{
@@ -281,4 +285,72 @@ test('home page features 4D Ryze player search hero and minimal match schedule w
     const s=await fs.stat(path.join(root,'assets/esports/leagues',lg+'.png'));
     assert.ok(s.size>200,lg);
   }
+});
+
+test('sidebar places Champions and Tier list below Favorite Team and syncs tiers/winrates with Tier list',async()=>{
+  const html=await fs.readFile(path.join(root,'index.html'),'utf8');
+  const teamPos=html.indexOf('data-nav="team"');
+  const champsPos=html.indexOf('data-nav="champions"');
+  const tierPos=html.indexOf('data-nav="tierlist"');
+  assert.ok(teamPos>0&&champsPos>teamPos&&tierPos>champsPos,'Tướng & Tier list must appear below Đội tuyển tôi yêu');
+
+  const meta=JSON.parse(await fs.readFile(path.join(root,'assets/meta-tiers.json'),'utf8'));
+  const patch=meta.patches.sort((a,b)=>b.patch.localeCompare(a.patch,'en',{numeric:true}))[0];
+  const {api}=await setup('#/champions');
+  const byKey=new Map(patch.lists.all.rows.map(r=>[r.champion,r]));
+  for(const c of api.champions){
+    const row=byKey.get(Number(c.key));
+    assert.ok(row,c.id);
+    const s=api.stats(c,'all');
+    assert.equal(s.tier,row.level,c.id);
+    assert.equal(s.win,Number(row.rate).toFixed(2),c.id);
+  }
+  const ordered=api.filtered('all');
+  const levels=['S+','S','S-','A+','A','A-','B+','B','B-','C+','C','C-','D+','D','D-'];
+  for(let i=1;i<ordered.length;i++){
+    const a=levels.indexOf(api.stats(ordered[i-1],'all').tier);
+    const b=levels.indexOf(api.stats(ordered[i],'all').tier);
+    assert.ok(a<=b,`out of tier order at index ${i}`);
+  }
+});
+
+test('multi-language i18n defaults to Vietnamese, supports vi/en/zh-CN/zh-TW with full key parity',async()=>{
+  const html=await fs.readFile(path.join(root,'index.html'),'utf8');
+  assert.ok(html.indexOf('src="i18n.mjs"')>0&&html.indexOf('src="i18n.mjs"')<html.indexOf('src="app.js"'));
+  assert.match(html,/<html lang="vi">/);
+
+  const {api,i18n,node,sandbox}=await setup('#/');
+  assert.equal(i18n.DEFAULT_LANG,'vi');
+  assert.deepEqual(i18n.LANGUAGES.map(l=>l.code),['vi','en','zh-CN','zh-TW']);
+
+  const viKeys=Object.keys(i18n.MESSAGES.vi).sort();
+  for(const code of ['en','zh-CN','zh-TW']){
+    const keys=Object.keys(i18n.MESSAGES[code]).sort();
+    assert.deepEqual(keys,viKeys,`key mismatch in ${code}`);
+  }
+
+  for(const match of html.matchAll(/data-i18n(?:-(?:aria|placeholder|title))?="([^"]+)"/g)){
+    assert.ok(Object.hasOwn(i18n.MESSAGES.vi,match[1]),`missing i18n key in HTML: ${match[1]}`);
+  }
+
+  const samples={
+    vi:/Sẵn sàng cho trận tiếp theo\?/,
+    en:/Ready for your next match\?/,
+    'zh-CN':/准备好迎接下一场对局了吗？/,
+    'zh-TW':/準備好迎接下一場對戰了嗎？/
+  };
+  for(const [lang,re] of Object.entries(samples)){
+    i18n.setLang(lang);
+    sandbox.location.hash='#/';
+    api.route();
+    assert.equal(i18n.getLang(),lang);
+    assert.match(node('#app').innerHTML,re,`home heading mismatch for ${lang}`);
+  }
+  assert.equal(i18n.seasonLabel('Xuân 2022'),'2022 春季');
+  i18n.setLang('en');
+  assert.equal(i18n.seasonLabel('Xuân 2022'),'Spring 2022');
+  assert.equal(i18n.teamRoleLabel('Đường giữa'),'Mid');
+  assert.equal(i18n.teamLocationLabel('Thành Đô, Trung Quốc'),'Chengdu, China');
+  i18n.setLang('vi');
+  assert.equal(i18n.seasonLabel('Xuân 2022'),'Xuân 2022');
 });

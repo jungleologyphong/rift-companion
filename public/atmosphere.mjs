@@ -1,5 +1,6 @@
 import { mountRiftBackground, moodForHash } from './rift-bg.mjs';
 import { createRiftAudio, DEFAULT_VOLUME, OFFICIAL_ANTHEMS } from './rift-audio.mjs';
+import { t, onLangChange } from './i18n.mjs';
 
 const read = (k, fallback) => {
   try { return JSON.parse(localStorage.getItem(k)) ?? fallback; } catch { return fallback; }
@@ -70,7 +71,7 @@ function loadYouTubeAPI() {
 const dock = document.createElement('aside');
 dock.className = 'rift-yt-dock is-compact';
 dock.id = 'rift-yt-dock';
-dock.setAttribute('aria-label', 'Trình phát nhạc League of Legends chính thức');
+dock.setAttribute('aria-label', t('atmos.dockAria'));
 dock.innerHTML = `
   <div class="rift-yt-head">
     <div class="rift-yt-meta">
@@ -78,10 +79,10 @@ dock.innerHTML = `
       <small id="rift-yt-sub">${esc(OFFICIAL_ANTHEMS[trackDefault].subtitle)}</small>
     </div>
     <div class="rift-yt-actions">
-      <button type="button" id="rift-yt-prev" aria-label="Bài trước" title="Bài trước">‹</button>
-      <button type="button" id="rift-yt-play" aria-label="Phát hoặc tạm dừng" title="Phát / Tạm dừng">▶</button>
-      <button type="button" id="rift-yt-next" aria-label="Bài tiếp" title="Bài tiếp">›</button>
-      <button type="button" id="rift-yt-size" aria-label="Thu gọn hoặc mở rộng video" title="Thu gọn / Mở rộng">▾</button>
+      <button type="button" id="rift-yt-prev" aria-label="${esc(t('atmos.prev'))}" title="${esc(t('atmos.prev'))}">‹</button>
+      <button type="button" id="rift-yt-play" aria-label="${esc(t('atmos.playPause'))}" title="${esc(t('atmos.playPause'))}">▶</button>
+      <button type="button" id="rift-yt-next" aria-label="${esc(t('atmos.next'))}" title="${esc(t('atmos.next'))}">›</button>
+      <button type="button" id="rift-yt-size" aria-label="${esc(t('atmos.toggleSize'))}" title="${esc(t('atmos.toggleSize'))}">▾</button>
     </div>
   </div>
   <div class="rift-yt-frame-wrap">
@@ -152,35 +153,36 @@ if (topbar) {
   const wrap = document.createElement('div');
   wrap.className = 'rift-atmos-wrap';
   wrap.innerHTML = `
-    <button type="button" class="rift-atmos-toggle" id="rift-sound-toggle" aria-label="Bật nhạc League of Legends" aria-pressed="false" title="Bật/tắt nhạc chính thức (mặc định 35%)">
+    <button type="button" class="rift-atmos-toggle" id="rift-sound-toggle" aria-label="${esc(t('atmos.turnOnAria'))}" aria-pressed="false" title="${esc(t('atmos.soundTitle'))}">
       <span class="rift-eq" aria-hidden="true"><i></i><i></i><i></i></span>
-      <span class="rift-atmos-label">Âm thanh</span>
+      <span class="rift-atmos-label">${esc(t('atmos.soundOff'))}</span>
     </button>
-    <button type="button" class="rift-atmos-more" id="rift-atmos-more" aria-label="Mở playlist nhạc và cài đặt 3D" aria-expanded="false" aria-controls="rift-atmos-panel" title="Playlist & cài đặt 3D">⚙</button>
+    <button type="button" class="rift-atmos-more" id="rift-atmos-more" aria-label="${esc(t('atmos.moreAria'))}" aria-expanded="false" aria-controls="rift-atmos-panel" title="${esc(t('atmos.moreTitle'))}">⚙</button>
     <div class="rift-atmos-panel" id="rift-atmos-panel" hidden>
-      <div class="rift-atmos-title">Nhạc nền chính thức · YouTube</div>
+      <div class="rift-atmos-title" data-i18n="atmos.panelTitle">${esc(t('atmos.panelTitle'))}</div>
       <div class="rift-playlist" id="rift-playlist"></div>
       <label class="rift-atmos-vol">
-        <span>Âm lượng <b id="rift-vol-val">${userVolume}%</b></span>
+        <span><em class="nav-text" data-i18n="atmos.volume">${esc(t('atmos.volume'))}</em> <b id="rift-vol-val">${userVolume}%</b></span>
         <input type="range" id="rift-opt-vol" min="0" max="100" value="${userVolume}">
       </label>
       <label class="rift-atmos-row">
-        <span>Nền 3D / 4D chuyển động</span>
+        <span data-i18n="atmos.optFx">${esc(t('atmos.optFx'))}</span>
         <input type="checkbox" id="rift-opt-fx"${fxEnabledDefault ? ' checked' : ''}>
       </label>
       <label class="rift-atmos-row">
-        <span>Hiệu ứng âm thanh UI</span>
+        <span data-i18n="atmos.optSfx">${esc(t('atmos.optSfx'))}</span>
         <input type="checkbox" id="rift-opt-sfx"${sfxDefault ? ' checked' : ''}>
       </label>
       <label class="rift-atmos-row">
-        <span>Hiện video mini góc phải</span>
+        <span data-i18n="atmos.optDock">${esc(t('atmos.optDock'))}</span>
         <input type="checkbox" id="rift-opt-dock" checked>
       </label>
-      <small class="rift-atmos-note">Phát trực tiếp qua trình phát nhúng chính thức của kênh League of Legends trên YouTube (mặc định 35%).</small>
+      <small class="rift-atmos-note" data-i18n="atmos.note">${esc(t('atmos.note'))}</small>
     </div>
   `;
   const searchBtn = document.getElementById('open-search');
-  topbar.insertBefore(wrap, searchBtn || null);
+  const langWrap = document.getElementById('rift-lang-wrap');
+  topbar.insertBefore(wrap, langWrap || searchBtn || null);
 
   const soundBtn = wrap.querySelector('#rift-sound-toggle');
   const labelEl = wrap.querySelector('.rift-atmos-label');
@@ -201,22 +203,35 @@ if (topbar) {
     const cur = OFFICIAL_ANTHEMS[currentIdx];
     soundBtn.setAttribute('aria-pressed', String(isPlaying));
     soundBtn.classList.toggle('is-on', isPlaying);
-    labelEl.textContent = isPlaying ? 'Đang phát' : 'Âm thanh';
-    soundBtn.setAttribute('aria-label', isPlaying ? 'Tắt nhạc League of Legends' : 'Bật nhạc League of Legends');
+    labelEl.textContent = isPlaying ? t('atmos.soundOn') : t('atmos.soundOff');
+    soundBtn.setAttribute('aria-label', isPlaying ? t('atmos.turnOffAria') : t('atmos.turnOnAria'));
+    soundBtn.setAttribute('title', t('atmos.soundTitle'));
+    moreBtn.setAttribute('aria-label', t('atmos.moreAria'));
+    moreBtn.setAttribute('title', t('atmos.moreTitle'));
+    dock.setAttribute('aria-label', t('atmos.dockAria'));
+    dock.querySelector('#rift-yt-prev').title = t('atmos.prev');
+    dock.querySelector('#rift-yt-prev').setAttribute('aria-label', t('atmos.prev'));
+    dock.querySelector('#rift-yt-play').title = t('atmos.playPause');
+    dock.querySelector('#rift-yt-play').setAttribute('aria-label', t('atmos.playPause'));
+    dock.querySelector('#rift-yt-next').title = t('atmos.next');
+    dock.querySelector('#rift-yt-next').setAttribute('aria-label', t('atmos.next'));
+    dock.querySelector('#rift-yt-size').title = t('atmos.toggleSize');
+    dock.querySelector('#rift-yt-size').setAttribute('aria-label', t('atmos.toggleSize'));
     nowEl.textContent = cur.title;
     subEl.textContent = cur.subtitle;
     dockPlayBtn.textContent = isPlaying ? '❚❚' : '▶';
     dock.classList.toggle('is-playing', isPlaying);
-    listEl.innerHTML = OFFICIAL_ANTHEMS.map((t, i) => `
+    listEl.innerHTML = OFFICIAL_ANTHEMS.map((tItem, i) => `
       <button type="button" class="rift-track-item${i === currentIdx ? ' is-current' : ''}" data-yt-idx="${i}">
-        <span>${i === currentIdx && isPlaying ? '♪ ' : ''}${esc(t.title)}</span>
-        <small>${esc(t.subtitle.split(' · ')[0])}</small>
+        <span>${i === currentIdx && isPlaying ? '♪ ' : ''}${esc(tItem.title)}</span>
+        <small>${esc(tItem.subtitle.split(' · ')[0])}</small>
       </button>`).join('');
     listEl.querySelectorAll('[data-yt-idx]').forEach(btn => {
       btn.onclick = () => playTrack(Number(btn.dataset.ytIdx));
     });
   };
   syncUI();
+  onLangChange(syncUI);
 
   soundBtn.addEventListener('click', togglePlay);
   dock.querySelector('#rift-yt-play').addEventListener('click', togglePlay);

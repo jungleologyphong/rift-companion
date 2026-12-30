@@ -1,3 +1,4 @@
+import { t } from './i18n.mjs';
 const icons={
   kill:'<path d="M3 2l4 1 13 14-3 3L4 6zm18 0-4 1-5 6 3 3 5-6zM9 13l-6 6 2 2 6-6M2 15l7 7m6 0 7-7"/>',
   assist:'<path d="M12 21 3 12C-2 5 7 0 12 6c5-6 14-1 9 6z"/><path d="M12 9v7m-3.5-3.5h7"/>',
@@ -26,8 +27,8 @@ export function spreadPins(points,spacing=5){
   }
   return placed;
 }
-const labels={kill:'Hạ gục',dragon:'Rồng',baron:'Baron'};
-const dragons={AIR_DRAGON:'Gió',FIRE_DRAGON:'Lửa',WATER_DRAGON:'Nước',EARTH_DRAGON:'Đất',HEXTECH_DRAGON:'Công Nghệ',CHEMTECH_DRAGON:'Hóa Kỹ',ELDER_DRAGON:'Ngàn Tuổi'};
+const kindLabel=kind=>t('tl.'+kind);
+const dragonLabel=subtype=>subtype?t('dragon.'+subtype):'';
 const sample=[
   [148,'kill',2,7,7140,7520],[155,'kill',6,1,7510,7280],[349,'dragon',2],
   [510,'kill',8,4,12800,2760],[684,'dragon',10],[985,'kill',3,8,2500,12600],
@@ -47,26 +48,26 @@ export function mountTimeline(root,state,api,escape,clock,champion){
   const m=state.match;
   if(m.mapId ? m.mapId!==11 : m.mode!=='CLASSIC') return;
   const players=new Map(m.participants.map((p,i)=>[p.participantId||i+1,p]));
-  const name=id=>escape(champion(players.get(id)?.championId)?.name||players.get(id)?.championName||'Môi trường');
+  const name=id=>escape(champion(players.get(id)?.championId)?.name||players.get(id)?.championName||t('tl.environment'));
   let timer,disposed=false;
   function pause(){
     clearInterval(timer);
     timer=null;
     const play=root.querySelector('[data-play]');
-    if(play) play.textContent='▶ Phát';
+    if(play) play.textContent=t('tl.play');
   }
   async function load(){
-    root.innerHTML='<p class="empty">Đang tải diễn biến trận đấu…</p>';
+    root.innerHTML=`<p class="empty">${t('tl.loading')}</p>`;
     try{
       state.timeline ??= m.platform==='demo'?{events:sample}:api(`timeline?region=${encodeURIComponent(m.platform)}&id=${encodeURIComponent(m.id)}`);
       const {events}=await state.timeline;
       if(disposed)return;
-      if(!events.length){root.innerHTML='<p class="empty">Không có pha hạ gục, rồng hoặc Baron được ghi nhận.</p>';return;}
+      if(!events.length){root.innerHTML=`<p class="empty">${t('tl.empty')}</p>`;return;}
       draw(events);
     }catch(error){
       if(disposed)return;
       state.timeline=null;
-      root.innerHTML=`<div class="empty">${escape(error.message)} <button class="button secondary">Tải lại diễn biến</button></div>`;
+      root.innerHTML=`<div class="empty">${escape(error.message)} <button class="button secondary">${t('tl.reload')}</button></div>`;
       root.querySelector('button').onclick=load;
     }
   }
@@ -74,7 +75,7 @@ export function mountTimeline(root,state,api,escape,clock,champion){
     const end=Math.max(m.duration,events.at(-1).time);
     const side=ev=>ev.team||players.get(ev.killer)?.teamId;
     const color=ev=>side(ev)===100?'blue':side(ev)===200?'red':'neutral';
-    const summary=ev=>ev.kind==='kill'?`${name(ev.killer)} → ${name(ev.victim)}`:`${name(ev.killer)} · ${labels[ev.kind]} ${dragons[ev.subtype]||''}`;
+    const summary=ev=>ev.kind==='kill'?`${name(ev.killer)} → ${name(ev.victim)}`:`${name(ev.killer)} · ${kindLabel(ev.kind)} ${dragonLabel(ev.subtype)}`;
     const clamp=v=>Math.max(4,Math.min(96,v));
     const sizes=fightSizes(events);
     const pins=events.map((ev,i)=>{
@@ -84,13 +85,13 @@ export function mountTimeline(root,state,api,escape,clock,champion){
       return `<button data-i="${i}" class="map-pin ${color(ev)} ${ev.kind}" style="left:${left}%;top:${top}%" aria-label="${clock(ev.time)} ${summary(ev)}">${icon(ev.kind)}</button>`;
     });
     root.innerHTML=`<section class="panel replay">
-      <div class="panel-header"><h3>Diễn biến trận đấu</h3><span class="pill">${m.platform==='demo'?'MINH HỌA':'SUMMONER’S RIFT'}</span></div>
+      <div class="panel-header"><h3>${t('tl.title')}</h3><span class="pill">${m.platform==='demo'?t('tl.demoPill'):'SUMMONER’S RIFT'}</span></div>
       <div class="replay-grid"><div class="rift-map"><svg class="pin-lines" viewBox="0 0 100 100" aria-hidden="true"></svg>${pins.join('')}<div class="event-tip" role="tooltip" id="rift-event-tip" hidden></div></div>
-      <div class="event-column"><div class="event-filter">${Object.entries({all:'Tất cả',...labels}).map(([k,v])=>`<button data-kind="${k}">${v}</button>`).join('')}</div>
-      <div class="event-list">${events.map((ev,i)=>`<button data-i="${i}" class="${color(ev)}"><time>${clock(ev.time)}</time><b>${icon(ev.kind)}</b><span>${summary(ev)}${sizes[i]>1?`<small>Giao tranh · ${sizes[i]} mạng gần nhau</small>`:''}${ev.assists?.length?`<small>Hỗ trợ · ${ev.assists.map(name).join(', ')}</small>`:''}</span></button>`).join('')}</div>
+      <div class="event-column"><div class="event-filter">${[['all',t('common.all')],['kill',kindLabel('kill')],['dragon',kindLabel('dragon')],['baron',kindLabel('baron')]].map(([k,v])=>`<button data-kind="${k}">${v}</button>`).join('')}</div>
+      <div class="event-list">${events.map((ev,i)=>`<button data-i="${i}" class="${color(ev)}"><time>${clock(ev.time)}</time><b>${icon(ev.kind)}</b><span>${summary(ev)}${sizes[i]>1?`<small>${t('tl.fight',{n:sizes[i]})}</small>`:''}${ev.assists?.length?`<small>${t('tl.assists',{list:ev.assists.map(name).join(', ')})}</small>`:''}</span></button>`).join('')}</div>
       </div></div>
-      <div class="objective-times">${events.map((ev,i)=>ev.kind==='kill'?'':`<button data-jump="${i}" class="${color(ev)}">${labels[ev.kind]} · ${clock(ev.time)}</button>`).join('')}</div>
-      <div class="replay-controls"><button class="button secondary" data-overview>Toàn trận</button><button class="button secondary" data-play>▶ Phát</button><output></output><input type="range" min="0" max="${end}" aria-label="Thời gian trận đấu"><select aria-label="Tốc độ phát" class="select-field"><option value="1">1×</option><option selected value="10">10×</option><option value="30">30×</option><option value="60">60×</option></select></div>
+      <div class="objective-times">${events.map((ev,i)=>ev.kind==='kill'?'':`<button data-jump="${i}" class="${color(ev)}">${kindLabel(ev.kind)} · ${clock(ev.time)}</button>`).join('')}</div>
+      <div class="replay-controls"><button class="button secondary" data-overview>${t('tl.overview')}</button><button class="button secondary" data-play>${t('tl.play')}</button><output></output><input type="range" min="0" max="${end}" aria-label="${t('tl.rangeAria')}"><select aria-label="${t('tl.speedAria')}" class="select-field"><option value="1">1×</option><option selected value="10">10×</option><option value="30">30×</option><option value="60">60×</option></select></div>
       
     </section>`;
     const get=s=>root.querySelector(s);
@@ -119,7 +120,7 @@ export function mountTimeline(root,state,api,escape,clock,champion){
     }
     function participant(id,role,label){
       const p=players.get(id),c=champion(p?.championId);
-      const riotId=p?.gameName?p.gameName+(p.tagLine?'#'+p.tagLine:''):'Ẩn tên';
+      const riotId=p?.gameName?p.gameName+(p.tagLine?'#'+p.tagLine:''):t('common.hiddenName');
       return `<div class="event-person ${role}">
         ${c?`<img src="assets/portraits/${escape(c.id)}.png" alt="">`:'<span></span>'}
         <div><strong>${name(id)}</strong><small>${p?escape(riotId):''}</small></div>
@@ -131,10 +132,10 @@ export function mountTimeline(root,state,api,escape,clock,champion){
       active=pin;
       pin.classList.add('inspecting');
       pin.setAttribute('aria-describedby',tip.id);
-      tip.innerHTML=`<header class="${color(ev)}">${icon(ev.kind)}${labels[ev.kind]} ${dragons[ev.subtype]||''}<time>${clock(ev.time)}</time></header>
-        ${participant(ev.killer,ev.kind,ev.kind==='kill'?'Hạ gục':ev.kind==='dragon'?'Ăn rồng':'Ăn Baron')}
-        ${ev.victim?participant(ev.victim,'death','Bị hạ') : ''}
-        ${(ev.assists||[]).map(id=>participant(id,'assist','Hỗ trợ')).join('')}`;
+      tip.innerHTML=`<header class="${color(ev)}">${icon(ev.kind)}${kindLabel(ev.kind)} ${dragonLabel(ev.subtype)}<time>${clock(ev.time)}</time></header>
+        ${participant(ev.killer,ev.kind,ev.kind==='kill'?t('tl.kill'):ev.kind==='dragon'?t('tl.tookDragon'):t('tl.tookBaron'))}
+        ${ev.victim?participant(ev.victim,'death',t('tl.killedBy')) : ''}
+        ${(ev.assists||[]).map(id=>participant(id,'assist',t('tl.assistLabel'))).join('')}`;
       tip.hidden=false;
       const x=pin.offsetLeft,y=pin.offsetTop;
       tip.style.left=Math.max(0,Math.min(map.clientWidth-tip.offsetWidth,x-tip.offsetWidth/2))+'px';
@@ -198,7 +199,7 @@ export function mountTimeline(root,state,api,escape,clock,champion){
       if(timer)return pause();
       hide();state.overview=false;
       seek(state.time>=end?0:state.time);
-      play.textContent='Ⅱ Dừng';
+      play.textContent=t('tl.pause');
       timer=setInterval(()=>seek(state.time+Number(get('select').value)/10),100);
     };
     apply(filter,state.time??0);

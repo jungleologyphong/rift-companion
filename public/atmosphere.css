@@ -372,8 +372,85 @@ nav a.active{
   .rift-atmos-toggle{padding:0 10px}
   .rift-atmos-wrap{gap:4px}
   .rift-atmos-panel{right:-8px;width:244px}
+  .rift-lang-code{display:none}
+  .rift-lang-btn{padding:0 9px}
 }
 @media(prefers-reduced-motion:reduce){
   #rift-bg[data-mode="css"]:before,
   .rift-atmos-toggle.is-on .rift-eq i{animation:none!important}
 }
+
+/* Language Switcher */
+.nav-text{font-style:normal}
+.rift-lang-wrap{
+  position:relative;
+  display:flex;
+  align-items:center;
+  flex-shrink:0;
+}
+.rift-lang-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  height:36px;
+  padding:0 11px;
+  border-radius:8px;
+  font-size:11px;
+  font-weight:600;
+  color:#d8dbe6;
+  background:rgba(24,27,36,.8);
+  border:1px solid rgba(255,255,255,.12);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  transition:border-color .2s,background .2s,color .2s,box-shadow .2s;
+  white-space:nowrap;
+}
+.rift-lang-btn:hover,
+.rift-lang-btn[aria-expanded="true"]{
+  border-color:color-mix(in srgb,var(--atmos-primary) 55%,transparent);
+  color:#fff;
+  box-shadow:0 0 14px color-mix(in srgb,var(--atmos-primary) 16%,transparent);
+}
+.rift-lang-flag{font-size:14px;line-height:1}
+.rift-lang-code{letter-spacing:.3px}
+.rift-lang-caret{font-size:10px;opacity:.75}
+.rift-lang-menu{
+  position:absolute;
+  top:calc(100% + 8px);
+  left:0;
+  right:auto;
+  min-width:162px;
+  padding:6px;
+  border-radius:10px;
+  background:rgba(16,18,25,.96);
+  border:1px solid color-mix(in srgb,var(--atmos-primary) 30%,rgba(255,255,255,.12));
+  box-shadow:0 20px 44px rgba(0,0,0,.62),0 0 24px color-mix(in srgb,var(--atmos-primary) 12%,transparent);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  z-index:45;
+  display:grid;
+  gap:2px;
+}
+.rift-lang-menu[hidden]{display:none}
+.rift-lang-option{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  width:100%;
+  padding:8px 10px;
+  border-radius:7px;
+  background:transparent;
+  color:#c8cddc;
+  font-size:12px;
+  font-weight:500;
+  text-align:left;
+  transition:background .15s,color .15s;
+}
+.rift-lang-option:hover{background:rgba(255,255,255,.07);color:#fff}
+.rift-lang-option.is-active{
+  background:color-mix(in srgb,var(--atmos-primary) 14%,transparent);
+  color:var(--atmos-primary);
+  font-weight:700;
+}
+.rift-lang-name{flex:1}
+.rift-lang-check{font-size:11px;color:var(--atmos-primary)}
